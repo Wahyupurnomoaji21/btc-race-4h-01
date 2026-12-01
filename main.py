@@ -19,8 +19,15 @@ noise (per-bar return std ~7.5 bps, median 0) and every fast EMA-cross
 system tested lost money to the ~15-25 bps round-trip cost (fees 4 bps +
 slippage 2 bps + pool impact). The only robust source of profit is the
 multi-hour drift, so the core rides it and never exits on a flip; the slices
-are the cheapest possible way to meet the 20-trade guardrail. Backtest on
-the dev window: net PnL +$7.15, 138 trades, max drawdown 2.67%.
+are the cheapest possible way to meet the 20-trade guardrail. Verified with
+the kit's own harness (grade-local, two executions, byte-identical regrade)
+on the dev window: net PnL +$7.15, 137 trades, max drawdown 2.67%, fees
+$6.06, guardrails met, still +$1.03 at double fees. One order was rejected
+by the replay: a slice sell decided on the last bar, which can never fill
+(after_end) because the hello carries no window length, so the bot cannot
+know the last bar in advance; it costs nothing, as the position is
+flattened at the close anyway. The bot treats any unfilled slice sell as
+cancelled and never rebuys a slice it did not sell.
 """
 
 import os
